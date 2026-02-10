@@ -1,0 +1,16 @@
+---
+globs: *.action.ts
+alwaysApply: false
+---
+
+# Server Actions
+
+- Quy chuẩn trả về { success, data, error }, bắt buộc try/catch, xác thực auth.
+- Luôn đặt `'use server'` ở đầu file.
+- Đặt trong folder `src/server/actions`.
+- Mỗi action chỉ xử lý logic cho một entity.
+- Đặt tên file theo quy tắc `[entity-name].action.ts`.
+- Luôn sử dụng service layer để xử lý logic.
+- Luôn sử dụng utils đã viết để validate input data (nếu có).
+- Luôn dùng try-catch để xử lý lỗi.
+- Luôn return theo 1 chuẩn duy nhất

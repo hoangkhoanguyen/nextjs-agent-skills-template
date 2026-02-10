@@ -1,0 +1,53 @@
+---
+alwaysApply: true
+---
+
+# Naming Conventions
+
+Tài liệu này quy định các tiêu chuẩn đặt tên thống nhất cho dự án nhằm tăng khả năng bảo trì, đọc hiểu và phối hợp giữa các thành viên trong nhóm.
+
+## Nguyên tắc Chung (General Rules)
+
+- Ngôn ngữ: Sử dụng tiếng Anh hoàn toàn (tránh viết tắt tùy tiện).
+
+- Tính mô tả: Tên phải có ý nghĩa, phản ánh đúng chức năng hoặc dữ liệu mà nó đại diện.
+
+- Không đặt tên quá ngắn: Tránh các biến như a, b, temp (ngoại trừ các biến chạy trong vòng lặp như i, j).
+
+- Những loại file sau nên đặt kèm theo tên của loại file đó:
+  - server actions: \*.action.ts
+  - constants: \*.constant.ts
+  - types: \*.type.ts
+  - utils: \*.util.ts
+  - hooks: \*.hook.ts
+  - services: \*.service.ts
+  - models: \*.model.ts
+  - validators: \*.validator.ts
+  - filters: \*.filter.ts
+
+## Quy ước cho Source Code (Frontend & Backend)
+
+| Đối tượng           | Quy ước (Notation)                 | Ví dụ                           |
+| ------------------- | ---------------------------------- | ------------------------------- |
+| Biến (Variables)    | camelCase                          | isUserLoggedIn, totalPrice      |
+| Hàm (Functions)     | camelCase                          | getUserData(), calculateTotal() |
+| Lớp (Classes)       | PascalCase                         | UserSession, DatabaseManager    |
+| Interface/Type      | PascalCase                         | UserResponse, ProductDetail     |
+| Hằng số (Constants) | UPPER_SNAKE_CASE                   | MAX_RETRY_COUNT, API_URL        |
+| Tệp tin (Files)     | kebab-case hoặc PascalCase (React) | auth-service.ts, UserCard.tsx   |
+
+## Quy ước cho Database (PostgreSQL/Drizzle)
+
+Việc đặt tên trong Database nên tuân theo chuẩn snake_case để tương thích tốt nhất với các hệ thống SQL.
+
+- Tên bảng (Tables):
+  - Sử dụng snake_case.
+  - Sử dụng danh từ số nhiều.
+  - Ví dụ: users, order_items, product_categories.
+
+- Tên cột (Columns):
+  - Khóa chính: id, mặc định có type là uuid.
+
+  - Khóa ngoại: `[singular_table_name]_id`, mặc định có type là uuid.
+
+  - Ví dụ: first_name, created_at, user_id.

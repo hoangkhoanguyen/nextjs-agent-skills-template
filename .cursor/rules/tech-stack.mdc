@@ -1,0 +1,86 @@
+---
+description: Tài liệu này xác định các công nghệ bắt buộc và cách thức triển khai chúng trong dự án để đảm bảo tính ổn định, dễ bảo trì và hiệu suất tối ưu.
+
+alwaysApply: true
+---
+
+# Tech Stack
+
+Tất cả các stack đều sử dụng latest version.
+
+## Core Frameworks
+
+- Frontend: Next.js (App Router), React
+
+- Language: TypeScript (Strict)
+
+- Styling: Tailwind CSS (CSS-first configuration, no `tailwind.config.js`)
+
+## Data & State Management
+
+- API Client: Axios (Với Instance và Interceptors)
+
+- State Management: Zustand, React Query, Context API
+
+- Form Handling: React Hook Form
+
+## Database
+
+- Database: Postgres
+
+- ORM: Drizzle
+
+## UI Components:
+
+- Library: shadcn/ui
+- Icons: Lucide React
+
+## Testing
+
+- Testing: Jest, React Testing Library
+
+## Deployment
+
+- Deployment: Docker (standalone container)
+
+## Storage
+
+- Storage: S3 (AWS)
+
+- CDN: Imagekit (CDN for images synchronized with S3)
+
+<!-- ## Tailwind v4 & shadcn Guidelines
+
+- NO tailwind.config.js. Use @theme blocks in src/app/globals.css.
+
+- Use CSS variables (e.g., --color-primary) for shadcn theme integration.
+
+- Prefer Tailwind v4's new shorthand properties and container queries.
+
+## Coding Standards
+
+- Default to React Server Components (RSC). Use 'use client' only when necessary.
+
+- Use useActionState for form mutations with Server Actions.
+
+- Components: PascalCase. Utilities/Functions: camelCase.
+
+- Fetching Data in Server Components: fetch
+
+- Data fetching: Fetch in Server Components, avoid useEffect for initial data.
+
+## Project Structure
+
+@/components/ui: shadcn components.
+
+@/components: Feature-specific components.
+
+@/lib/db: Drizzle schema and connection.
+
+@/app: Routes and API handlers.
+
+Error Handling & Validation
+
+Standardize API responses using Zod schemas.
+
+Use error.tsx for route-level boundaries. -->

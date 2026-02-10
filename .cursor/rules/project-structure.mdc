@@ -1,0 +1,114 @@
+---
+description: describe the project structure, where to put the files
+alwaysApply: true
+---
+
+# Project Structure
+
+## Tổng quan
+
+```
+project-name/
+├── src/
+│   ├── app/
+│   ├── components/
+│   ├── features/
+│   ├── types/
+│   ├── constants/
+│   ├── styles/
+│   ├── hooks/
+│   ├── lib/
+│   ├── server/
+│   ├── providers/
+├── .env
+├── .env.local
+├── .env.development
+└── .env.production
+```
+
+## App Structure (`/src/app`)
+
+Chứa các routes, pages, layouts, etc.
+
+## Components Structure (`/src/components`)
+
+Chứa các components UI.
+
+Được chia làm 3 folders chủ yếu:
+
+### `ui`
+
+- Chứa các components UI cơ bản, như button, input, etc,...
+
+- Không chứa components phức tạp, có logic business, mang tính nguyên tử.
+
+- Có `index.ts` để re-export các components trong này
+
+### `common`
+
+- Chứa các components UI common như: header, footer, sidebar, filters, etc.
+
+- Dành cho các component tái sử dụng, có thể kết hợp các component trong folder `ui`, có logic nhưng không của riêng feature nào
+
+## Features Structure (`/src/features`)
+
+- Chứa các features của ứng dụng, như product, order, user, etc.
+
+- Mỗi feature là một thư mục riêng biệt, chứa các components, hooks, utils, types,... của riêng feature đó
+
+- Cứ đặt tất cả vào `[feature-name]`, không cần chia nhỏ folder nữa, ví dụ: `src/features/product/useProduct.ts`, `src/features/product/ProductList.tsx`, `src/features/product/ProductDetail.tsx`, `src/features/product/mapping.ts`, etc.
+
+## Types Structure (`/src/types`)
+
+- Chứa các global types.
+
+- Có `index.ts` để re-export các types trong này
+
+## Constants Structure (`/src/constants`)
+
+- Chứa các global constants.
+
+- Có `index.ts` để re-export các constants trong này
+
+## Styles Structure (`/src/styles`)
+
+- Chứa các styles: `global.css`, `variables.css`, `mixins.css`, `functions.css`, `keyframes.css`, `animations.css`, `transitions.css`, `utilities.css`, etc.
+
+## Hooks Structure (`/src/hooks`)
+
+- Chứa các global hooks, không của riêng entity nào
+
+## Providers Structure (`/src/providers`)
+
+- Chứa các global providers, không của riêng entity nào
+
+- Có `index.ts` để re-export các providers trong này
+
+## Library Configuration (`/src/lib`)
+
+Đây là nơi khởi tạo các library thứ ba, SDK, và low-level infrastructure utilities.
+
+Tùy dự án mà có thể có các thành phần khác nhau. Khi nào cần thì cài thư viện và tạo file tương ứng.
+
+Ví dụ như: axios, S3, ImageKit, LocalStorage, jose, bcrypt, cookies, utils, env, zod, etc.
+
+### Các quy tắc vàng
+
+- Không được gọi trực tiếp thư viện thô
+
+- Giữ cho Lib "tinh khiết" - Không chứa business logic
+
+## Server Structure (`/src/server`)
+
+- Chứa các server-side logic.
+
+- Ví dụ:
+  - `database/`: Chứa các file liên quan đến cấu hình database connection, schemas, migrations, etc.
+  - `services/`: Chứa các file liên quan đến services tương tác với database.
+  - `actions/`: Chứa các file server actions.
+
+## Providers Structure (`/src/providers`)
+
+- Chứa các global providers, không của riêng entity nào
+
+- Có `index.ts` để re-export các providers trong này

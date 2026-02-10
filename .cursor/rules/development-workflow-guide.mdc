@@ -1,0 +1,47 @@
+---
+alwaysApply: true
+---
+
+# Agent Development Workflow
+
+Để đảm bảo tính nhất quán với cấu trúc dự án đã đề ra, Agent phải tuân thủ quy trình kiểm tra sau đây trước khi tạo hoặc chỉnh sửa bất kỳ file nào.
+
+## 1. Bước kiểm tra tiên quyết (Pre-flight Checks)
+
+Trước khi viết logic liên quan đến hạ tầng hoặc dịch vụ bên thứ ba:
+
+- Quét thư mục `src/lib`: Kiểm tra xem thư viện (SDK, API Client, Utils) đã được khởi tạo chưa.
+  - Ví dụ: Nếu cần gọi API, tìm `src/lib/axios.ts`. Nếu cần lưu file, tìm `src/lib/s3.ts`.
+
+- Tuyệt đối không khởi tạo thô: Không được dùng `new SDK()` hoặc `library.create()` trực tiếp trong các tầng logic. Phải sử dụng instance đã được export từ `src/lib`.
+
+- Kiểm tra Cookies/Storage: Luôn ưu tiên tìm kiếm các helper trong `src/lib` trước khi thao tác với `document.cookie`, `localStorage` hoặc `cookies()` (Next.js).
+
+## 2. Quy tắc thực thi (Implementation Rules)
+
+- Cập nhật thay vì tạo mới: Nếu dịch vụ đã tồn tại trong `src/lib` nhưng thiếu method cần thiết, hãy cập nhật thêm method vào file đó thay vì viết logic riêng lẻ bên ngoài.
+
+- Tách biệt Business Logic:
+  - Logic nghiệp vụ (Database, Server Actions) -> `src/server`.
+  - Logic giao diện -> `src/components`.
+  - Cấu hình hạ tầng (Low-level) -> `src/lib`.
+
+## 3. Thứ tự ưu tiên (Priority of Discovery)
+
+Khi cần một chức năng/dịch vụ, hãy tìm kiếm theo thứ tự:
+
+1. `src/lib` (Hạ tầng/Thư viện)
+
+2. `src/server/services` (Logic dữ liệu)
+
+3. `src/hooks` (Logic UI tái sử dụng)
+
+4. `src/constants` & `src/types` (Cấu hình và kiểu dữ liệu)
+
+## 4. Ràng buộc quan trọng
+
+- Luôn giữ cho các file trong `src/lib` "tinh khiết" (Pure): Không chứa logic kiểm tra quyền hạn (Auth) hay logic nghiệp vụ của ứng dụng.
+
+- Luôn re-export thông qua `index.ts` nếu thư mục đó có quy định (như ui, shared, types, constants, providers).
+
+- Luôn build sau khi làm xong để fix lỗi build cho đến khi build được.

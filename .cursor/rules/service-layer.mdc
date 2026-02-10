@@ -1,0 +1,146 @@
+---
+globs: *.service.ts
+alwaysApply: false
+---
+
+# Quy tắc Thiết kế Data Service Layer
+
+Tài liệu này quy định các tiêu chuẩn cho các file Service chịu trách nhiệm tương tác trực tiếp với Database.
+
+Trong Next.js, chúng ta không sử dụng Class/DI theo kiểu NestJS để tránh làm tăng kích thước bundle và gây chậm trễ (Cold Start) trên Serverless. Thay vào đó, chúng ta áp dụng Functional Service Pattern.
+
+## 1. Quy tắc viết Plain Functions
+
+- **Stateless:** Các hàm Service phải là "Stateless" (không lưu trạng thái ở biến global trong file).
+
+- **Pure Logic:** Tách biệt logic xử lý dữ liệu khỏi logic của Framework (không truy cập trực tiếp `req`, `res`, hoặc `cookies()` bên trong service nếu không cần thiết), không `redirect()` hoặc trả về mã lỗi HTTP (404, 500) trong service.
+
+- **Type Safety:** Luôn định nghĩa Interface cho dữ liệu đầu vào và đầu ra.
+
+- **Export:** Luôn export hàm service dưới dạng plain function, không sử dụng `export default` hoặc `export =`.
+
+## 2. Quy tắc Đặt tên (Naming Conventions)
+
+### A. Tên File:
+
+- Sử dụng danh từ số ít + `.service.ts` (hoặc `.js`),
+
+- Ví dụ: `user.service.ts`, `order.service.ts`, `product-category.service.ts`.
+
+### B. Tên Hàm:
+
+- `get...`: Trả về một đối tượng duy nhất (ví dụ: `getUserById`).
+
+- `list...`: Trả về một danh sách (ví dụ: `listActiveProducts`).
+
+- `create...`: Tạo bản ghi mới.
+
+- `update...`: Cập nhật bản ghi hiện có.
+
+- `delete...`: Xóa bản ghi (hoặc soft delete).
+
+- `count...`: Đếm số lượng bản ghi.
+
+- `exists...`: Kiểm tra sự tồn tại (trả về boolean).
+
+## 3. Cấu trúc và Tổ chức Code
+
+### A. Tham số đầu vào (Inputs)
+
+- Đối với các hàm có > 3 tham số, hãy sử dụng một Object duy nhất thay vì các tham số rời rạc.
+
+- Ví dụ: `updateUser({ id, data, transaction })` thay vì `updateUser(id, data, transaction)`.
+
+### B. Xử lý Lỗi (Error Handling)
+
+- **Không dùng Try-Catch tùy tiện:** Để lỗi "ném" (throw) lên tầng trên (Route Handler/Action) xử lý trừ khi bạn cần định dạng lại lỗi Database thành lỗi thân thiện hơn.
+
+- **Khi có cần throw lỗi:** hãy sử dụng `throw new Error(message_code)` để throw lỗi. message_code là một string duy nhất để định danh lỗi, được quy định trước để route handler xử lý lỗi tương ứng. Ví dụ:
+
+```typescript
+throw new Error("USER_NOT_FOUND");
+```
+
+### C. Tính nhất quán của Dữ liệu (Transactions)
+
+- Nếu một service thực hiện mutate dữ liệu trong database, nó phải hỗ trợ nhận vào một transaction object (optional) từ tham số để đảm bảo tính toàn vẹn dữ liệu từ tầng Business.
+
+- Có thể sẽ có những high-level services kết hợp các service khác để thực hiện một tác vụ nào đó, trong trường hợp này, service đó nên nhận transaction từ bên ngoài, nếu không nhận transaction từ bên ngoài, service nên tự tạo transaction để đảm bảo tính toàn vẹn dữ liệu từ tầng Business.
+
+## 4. Quản lý Phụ thuộc (Dependency Management)
+
+Vì không dùng DI Container, chúng ta sử dụng 2 kỹ thuật sau:
+
+### A. Module Imports (Mặc định)
+
+Dùng cho các phụ thuộc ổn định (như Prisma client, Libs).
+
+```typescript
+import { db } from "@/lib/db";
+
+export const getUserById = async (id: string) => {
+  return await db.user.findUnique({ where: { id } });
+};
+```
+
+### B. Function Injection (Cho các logic cần Mock sâu)
+
+Nếu một service gọi một service khác và bạn muốn test unit mà không muốn mock module, hãy truyền nó như tham số.
+
+```typescript
+export const createOrder = async (
+  data: OrderData,
+  _saveToDb = db.order.create, // Default parameter đóng vai trò là DI
+) => {
+  return await _saveToDb({ data });
+};
+```
+
+## 5. Quy tắc về Hiệu suất
+
+- **Chọn lọc Fields:** Không dùng `SELECT *`. Chỉ lấy những trường dữ liệu thực sự cần thiết.
+
+- **Pagination bắt buộc:** Các hàm `list...` phải luôn có tham số `limit` và `offset` (hoặc `cursor`).
+
+- **N+1 Query:** Luôn sử dụng `include` hoặc `join` thay vì thực hiện vòng lặp để truy vấn dữ liệu liên quan.
+
+## 6. Ví dụ Minh họa (TypeScript)
+
+```typescript
+// user.service.ts
+
+export const getUserById = async (id: string) => {
+  return await db.user.findUnique({ where: { id } });
+};
+
+export const listUsers = async (params: { skip?: number; take?: number }) => {
+  return await db.user.findMany({
+    skip: params.skip,
+    take: params.take,
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+export const createUser = async (data: CreateUserDTO) => {
+  return await db.user.create({ data });
+};
+```
+
+## 7. Quy tắc về nơi sử dụng
+
+- **Server Components:** Gọi trực tiếp service.
+- **Server Actions:** Gọi service bên trong try-catch để xử lý validation và return state cho UI.
+- **Service khác:** Cẩn thận kiểm tra kỹ để tránh lỗi circular dependency.
+
+## 8. Chiến lược Testing
+
+- **Unit Test:** Sử dụng `vi.mock()` (Vitest) hoặc `jest.mock()` để giả lập các module database/external API.
+
+- **Integration Test:** Không mock service, chỉ mock database level hoặc dùng database test thực tế.
+
+| **Nên làm (Do)**                        | **Không nên làm (Don't)**                      |
+| --------------------------------------- | ---------------------------------------------- |
+| Dùng export const func = ...            | Dùng class UserService { ... }                 |
+| Truyền tham số tường minh               | Dùng biến toàn cục (global state)              |
+| Tách nhỏ service theo tính năng         | Gộp tất cả logic vào một file service khổng lồ |
+| Khai báo kiểu dữ liệu cho Params/Return | Dùng kiểu any                                  |
